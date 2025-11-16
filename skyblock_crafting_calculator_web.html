@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skyblock Crafting Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f7f7f7; padding:20px; }
+    .card { background:white; padding:20px; border-radius:12px; max-width:600px; margin:auto; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+    input, select { width:100%; padding:10px; margin-top:8px; border-radius:8px; border:1px solid #ccc; }
+    button { margin-top:15px; padding:12px; width:100%; border:none; border-radius:8px; background:#4caf50; color:white; font-size:16px; cursor:pointer; }
+    button:hover { background:#43a047; }
+    pre { background:#eee; padding:15px; border-radius:8px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Hypixel Skyblock Crafting Calculator</h2>
+
+    <label>Item to craft:</label>
+    <select id="itemSelect">
+      <option value="superb_carrot_candy">Superb Carrot Candy</option>
+      <option value="great_carrot_candy">Great Carrot Candy</option>
+      <option value="simple_carrot_candy">Simple Carrot Candy</option>
+      <option value="enchanted_golden_carrot">Enchanted Golden Carrot</option>
+      <option value="enchanted_carrot">Enchanted Carrot</option>
+      <option value="golden_carrot">Golden Carrot</option>
+    </select>
+
+    <label>Amount:</label>
+    <input type="number" id="amountInput" value="1" min="1" />
+
+    <button onclick="calculate()">Calculate</button>
+
+    <h3>Materials Required:</h3>
+    <pre id="output"></pre>
+  </div>
+
+  <script>
+    const recipes = {
+      "superb_carrot_candy": { "enchanted_golden_carrot": 24, "great_carrot_candy": 1 },
+      "great_carrot_candy": { "enchanted_carrot": 320, "simple_carrot_candy": 1 },
+      "simple_carrot_candy": { "carrot": 576 },
+      "enchanted_golden_carrot": { "enchanted_carrot": 128, "golden_carrot": 32 },
+      "enchanted_carrot": { "carrot": 160 },
+      "golden_carrot": { "carrot": 1, "gold_nugget": 8 },
+      "gold_nugget": { "gold_ingot": 1/9 }
+    };
+
+    function expand(item, amount) {
+      if (!recipes[item]) return { [item]: amount };
+      let output = {};
+
+      for (const ing in recipes[item]) {
+        const sub = expand(ing, recipes[item][ing] * amount);
+        for (const m in sub) {
+          output[m] = (output[m] || 0) + sub[m];
+        }
+      }
+      return output;
+    }
+
+    function calculate() {
+      const item = document.getElementById("itemSelect").value;
+      const amount = parseInt(document.getElementById("amountInput").value);
+
+      const result = expand(item, amount);
+
+      let text = "";
+      for (const mat in result) {
+        text += `${mat}: ${Math.ceil(result[mat])}\n`;
+      }
+
+      document.getElementById("output").textContent = text;
+    }
+  </script>
+</body>
+</html>
